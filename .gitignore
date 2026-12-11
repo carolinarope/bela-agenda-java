@@ -1,0 +1,24 @@
+# Compilação
+target/
+*.class
+build/
+dist/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+.classpath
+.project
+.settings/
+
+# Configurações locais e sistema
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
