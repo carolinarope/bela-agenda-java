@@ -25,12 +25,11 @@ public class AgendamentoService {
 
     /**
      * Consulta a quantidade de vagas restantes.
-     *
+
      * PENDENTE, CONFIRMADO e CONCLUIDO
      * são considerados como vagas utilizadas.
-     *
+
      * CANCELADO não ocupa capacidade.
-     *
      * @param horario horário que será consultado
      * @return quantidade de vagas disponíveis
      * @throws IllegalArgumentException se o horário for nulo
@@ -112,7 +111,7 @@ public class AgendamentoService {
 
     /**
      * Retorna a lista de agendamentos registrados.
-     *
+
      * A cópia impede que outras classes alterem
      * diretamente a lista interna do serviço.
      *
