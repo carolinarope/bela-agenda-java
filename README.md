@@ -19,6 +19,7 @@ A proposta do Bela Agenda é centralizar essas operações em uma aplicação qu
 - **Consistência dos dados:** validação das informações e aplicação de regras de negócio.
 - **Preservação do histórico:** manutenção dos registros, inclusive após cancelamentos.
 - **Arquitetura evolutiva:** separação entre domínio e serviços, facilitando a futura integração com interfaces gráficas, banco de dados e API REST.
+- **Qualidade de software:** testes unitários automatizados para verificar as regras de negócio e identificar possíveis regressões durante a evolução do sistema.
 
 ## Funcionalidades implementadas
 
@@ -37,19 +38,74 @@ A proposta do Bela Agenda é centralizar essas operações em uma aplicação qu
 | POO | Modelagem de domínio e encapsulamento |
 | UML | Documentação da estrutura de classes |
 | Git | Controle de versão |
+| JUnit 5 (5.11.4) | Implementação de testes unitários automatizados |
+| Maven Surefire (3.3.1) | Execução dos testes unitários com Maven |
+| GitHub | Gerenciamento de issues, branches e pull requests |
 
 ## Arquitetura
 
 A aplicação utiliza uma estrutura em camadas, com separação de responsabilidades entre entidades de domínio e serviços de negócio.
 
 ```text
-src/main/java/br/com/belaagenda/
-├── model/
-├── service/
-└── BelaAgenda.java
+src/
+├── main/java/br/com/belaagenda/
+│   ├── model/
+│   ├── service/
+│   ├── util/
+│   └── BelaAgenda.java
+│
+└── test/java/br/com/belaagenda/
+    └── service/
+        └── AgendamentoServiceTest.java
 ```
 
 Entre os recursos utilizados estão Java Collections, Enum, BigDecimal, LocalDateTime, tratamento de exceções e validação de dados.
+
+## Testes unitários e qualidade de software
+
+Para aumentar a confiabilidade das regras de negócio, o Bela Agenda utiliza testes unitários automatizados com JUnit 5 e Maven.
+
+A implementação contempla cenários positivos e negativos, verificando comportamentos esperados e o tratamento de exceções na lógica de agendamento.
+
+### Cenários implementados
+
+| Cenário | Comportamento validado |
+|---|---|
+| Disponibilidade inicial | Retorna as duas vagas disponíveis |
+| Novo agendamento | Ocupa uma vaga |
+| Status inicial | Cria agendamento com status PENDENTE |
+| Cancelamento | Libera a vaga |
+| Horário bloqueado | Impede o agendamento |
+| Horário lotado | Recusa novo agendamento e mantém zero vagas |
+| Cliente inativo | Impede o agendamento |
+
+### Resultado da execução de 15/12/2026
+
+| Testes executados | Falhas | Erros | Ignorados |
+|---:|---:|---:|---:|
+| 7 | 0 | 0 | 0 |
+
+**BUILD SUCCESS**
+
+### Executando os testes
+
+```bash
+mvn test
+```
+
+### Recursos utilizados
+
+- `@Test`
+- `@BeforeEach`
+- `assertEquals()`
+- `assertThrows()`
+
+Os testes atuais validam as regras de negócio com dados mantidos em memória.
+
+### Código e implementação
+
+- [Classe AgendamentoServiceTest](src/test/java/br/com/belaagenda/service/AgendamentoServiceTest.java)
+- [Pull Request de implementação (#6)](https://github.com/carolinarope/bela-agenda-java/pull/6)
 
 ## Documentação
 
@@ -70,7 +126,7 @@ A versão atual demonstra as regras de agendamento e disponibilidade utilizando 
 ## Roadmap
 
 - [x] Modelagem de domínio e regras de negócio
-- [ ] Testes automatizados com JUnit
+- [x] Testes unitários iniciais com JUnit 5
 - [ ] UX/UI Design e prototipagem
 - [ ] Interface desktop com Java Swing
 - [ ] Persistência com MySQL
