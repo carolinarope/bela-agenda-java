@@ -115,6 +115,15 @@ class AgendamentoServiceTest {
         assertEquals(0, agenda.consultarVagas(horario));
     }
 
+    @Test
+    void deveImpedirAgendamentoDeClienteInativo() {
 
+        cliente.inativar();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.solicitar(cliente, servico, horario)
+        );
+    }
 
 }
