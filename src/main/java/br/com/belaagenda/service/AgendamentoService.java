@@ -61,15 +61,20 @@ public class AgendamentoService {
     }
 
     /**
-     * Registra uma solicitação de agendamento.
+     * Registra uma solicitação de agendamento, respeitando a disponibilidade
+     * do horário e as regras de negócio do estabelecimento.
      *
      * @param cliente cliente solicitante
      * @param servico serviço escolhido
      * @param horario horário escolhido
      * @return agendamento criado com status PENDENTE
-     * @throws IllegalArgumentException se algum argumento for nulo ou serviço e horário pertencerem a estabelecimentos distintos
-     * @throws IllegalStateException se o cliente estiver inativo ou não houver vagas
+     * @throws IllegalArgumentException se algum argumento for nulo
+     *         ou se serviço e horário pertencerem a estabelecimentos distintos
+     * @throws IllegalStateException se o cliente estiver inativo,
+     *         não houver vagas disponíveis ou já existir um agendamento
+     *         não cancelado para o mesmo cliente na mesma oferta de horário
      */
+
     public Agendamento solicitar(
             Cliente cliente,
             Servico servico,
@@ -91,6 +96,19 @@ public class AgendamentoService {
             throw new IllegalArgumentException(
                     "O serviço e o horário devem pertencer ao mesmo estabelecimento."
             );
+        }
+
+        for (Agendamento agendamento : agendamentos) {
+
+            if (agendamento.getCliente() == cliente
+                    && agendamento.getHorario() == horario
+                    && agendamento.getStatus()
+                    != StatusAgendamento.CANCELADO) {
+
+                throw new IllegalStateException(
+                        "Este cliente já possui um agendamento neste horário."
+                );
+            }
         }
 
         int vagasDisponiveis = consultarVagas(horario);
@@ -120,4 +138,6 @@ public class AgendamentoService {
     public List<Agendamento> listarAgendamentos() {
         return new ArrayList<>(agendamentos);
     }
+
+
 }
