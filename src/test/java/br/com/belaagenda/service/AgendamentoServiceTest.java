@@ -125,5 +125,50 @@ class AgendamentoServiceTest {
                 () -> agenda.solicitar(cliente, servico, horario)
         );
     }
+    @Test
+    void deveImpedirAgendamentoDuplicadoParaMesmoCliente() {
+
+        agenda.solicitar(cliente, servico, horario);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.solicitar(cliente, servico, horario)
+        );
+
+        assertEquals(1, agenda.consultarVagas(horario));
+        assertEquals(1, agenda.listarAgendamentos().size());
+    }
+
+    @Test
+    void devePermitirAgendamentosDeClientesHomonimos() {
+
+        Cliente homonima = new Cliente(
+                cliente.getNome(),
+                "34999990001",
+                "outra.ana@example.com"
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+        agenda.solicitar(homonima, servico, horario);
+
+        assertEquals(0, agenda.consultarVagas(horario));
+        assertEquals(2, agenda.listarAgendamentos().size());
+    }
+
+    @Test
+    void devePermitirNovoAgendamentoAposCancelamento() {
+
+        Agendamento primeiro =
+                agenda.solicitar(cliente, servico, horario);
+
+        primeiro.cancelar();
+
+        Agendamento novo =
+                agenda.solicitar(cliente, servico, horario);
+
+        assertEquals(StatusAgendamento.PENDENTE, novo.getStatus());
+        assertEquals(1, agenda.consultarVagas(horario));
+        assertEquals(2, agenda.listarAgendamentos().size());
+    }
 
 }
