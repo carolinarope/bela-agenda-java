@@ -33,6 +33,8 @@ class AgendamentoServiceTest {
                 salao
         );
 
+        agenda.registrarHorario(horario);
+
         servico = new Servico(
                 "Manicure",
                 new BigDecimal("45.00"),
@@ -169,6 +171,105 @@ class AgendamentoServiceTest {
         assertEquals(StatusAgendamento.PENDENTE, novo.getStatus());
         assertEquals(1, agenda.consultarVagas(horario));
         assertEquals(2, agenda.listarAgendamentos().size());
+    }
+
+    @Test
+    void deveContabilizarVagasDaMesmaOferta() {
+
+        HorarioDisponivel copia = new HorarioDisponivel(
+                horario.getInicio(),
+                2,
+                salao
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+
+        assertEquals(1, agenda.consultarVagas(copia));
+    }
+
+    @Test
+    void deveImpedirCadastroDeOfertaDuplicada() {
+
+        HorarioDisponivel copia = new HorarioDisponivel(
+                horario.getInicio(),
+                5,
+                salao
+        );
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.registrarHorario(copia)
+        );
+
+        assertEquals(2, agenda.consultarVagas(horario));
+    }
+
+    @Test
+    void deveRespeitarCapacidadeDaOfertaRegistrada() {
+
+        HorarioDisponivel copia = new HorarioDisponivel(
+                horario.getInicio(),
+                99,
+                salao
+        );
+
+        Cliente cliente2 = new Cliente(
+                "Beatriz", "34999990001", "bia@example.com"
+        );
+
+        Cliente cliente3 = new Cliente(
+                "Mariana", "34999990002", "mari@example.com"
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+        agenda.solicitar(cliente2, servico, copia);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.solicitar(cliente3, servico, copia)
+        );
+
+        assertEquals(0, agenda.consultarVagas(horario));
+        assertEquals(0, agenda.consultarVagas(copia));
+    }
+
+    @Test
+    void deveRespeitarBloqueioDaOfertaRegistrada() {
+
+        HorarioDisponivel copia = new HorarioDisponivel(
+                horario.getInicio(),
+                2,
+                salao
+        );
+
+        horario.bloquear();
+
+        assertEquals(0, agenda.consultarVagas(copia));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.solicitar(cliente, servico, copia)
+        );
+    }
+
+    @Test
+    void deveImpedirDuplicidadeMesmoComCopiaDoHorario() {
+
+        HorarioDisponivel copia = new HorarioDisponivel(
+                horario.getInicio(),
+                2,
+                salao
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.solicitar(cliente, servico, copia)
+        );
+
+        assertEquals(1, agenda.consultarVagas(horario));
+        assertEquals(1, agenda.listarAgendamentos().size());
     }
 
 }

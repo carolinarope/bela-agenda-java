@@ -39,6 +39,7 @@ public class BelaAgenda {
         Cliente bia = new Cliente("Bia", "34999990002", "bia@example.com");
 
         AgendamentoService agenda = new AgendamentoService();
+        agenda.registrarHorario(horario);
         System.out.println("Vagas iniciais: " + agenda.consultarVagas(horario));
 
         Agendamento primeiro = agenda.solicitar(ana1, manicure, horario);
