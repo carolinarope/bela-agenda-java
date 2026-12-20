@@ -61,6 +61,22 @@ src/
 
 Entre os recursos utilizados estão Java Collections, Enum, BigDecimal, LocalDateTime, tratamento de exceções e validação de dados.
 
+## UX/UI Design
+
+O planejamento das interfaces foi desenvolvido no Figma,
+considerando as regras de negócio, os fluxos de navegação
+e os princípios de usabilidade e acessibilidade.
+
+O projeto conta com 14 wireframes, prototipação interativa
+e uma identidade visual definida para orientar a futura
+implementação em Java Swing.
+
+- [Documentação de UX/UI](docs/ux-ui/Projeto_UX_UI.pdf)
+- [Wireframes](docs/ux-ui/Wireframes.pdf)
+- [Protótipo no Figma](https://www.figma.com/design/lgpZGskM19VyFGzqvVRrWh/wireframe-belaAgenda)
+
+![Referência visual do dashboard](docs/ux-ui/Dashboard.png)
+
 ## Testes unitários e qualidade de software
 
 Para aumentar a confiabilidade das regras de negócio, o Bela Agenda utiliza testes unitários automatizados com JUnit 5 e Maven.
