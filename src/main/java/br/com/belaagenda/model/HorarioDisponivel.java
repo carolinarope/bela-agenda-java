@@ -1,7 +1,8 @@
 package br.com.belaagenda.model;
 
 import java.time.LocalDateTime;
-
+import java.util.ArrayList;
+import java.util.List;
 /**
  * Representa uma oferta de horário com capacidade e possibilidade de bloqueio.
  */
@@ -16,7 +17,8 @@ public class HorarioDisponivel {
     private boolean bloqueado = false;
 
     private Estabelecimento estabelecimento;
-
+    private final List<Agendamento> agendamentos =
+            new ArrayList<>();
     /**
      * Cria um horário disponível.
      *
@@ -48,6 +50,7 @@ public class HorarioDisponivel {
         this.bloqueado = true;
     }
 
+
     /**
      * Desbloqueia o horário.
      */
@@ -55,14 +58,32 @@ public class HorarioDisponivel {
         this.bloqueado = false;
     }
 
+
     /**
-     * Altera a capacidade do horário.
+     * Altera a capacidade do horário, respeitando a
+     * quantidade de vagas atualmente ocupadas.
      *
      * @param capacidade nova capacidade
-     * @throws IllegalArgumentException se a capacidade for menor ou igual a zero
+     * @throws IllegalArgumentException se a capacidade
+     *         não for positiva
+     * @throws IllegalStateException se a nova capacidade
+     *         for inferior à ocupação existente
      */
     public void alterarCapacidade(int capacidade) {
-        this.capacidade = validarCapacidade(capacidade);
+
+        validarCapacidade(capacidade);
+
+        int ocupacao = consultarOcupacao();
+
+        if (capacidade < ocupacao) {
+
+            throw new IllegalStateException(
+                    "A capacidade não pode ser inferior "
+                            + "à quantidade de vagas ocupadas."
+            );
+        }
+
+        this.capacidade = capacidade;
     }
 
     /**
@@ -100,6 +121,7 @@ public class HorarioDisponivel {
         return id;
     }
 
+
     /**
      * Consulta data e hora de início da oferta.
      *
@@ -108,6 +130,7 @@ public class HorarioDisponivel {
     public LocalDateTime getInicio() {
         return inicio;
     }
+
 
     /**
      * Consulta capacidade configurada.
@@ -118,6 +141,7 @@ public class HorarioDisponivel {
         return capacidade;
     }
 
+
     /**
      * Indica se a oferta está bloqueada.
      *
@@ -127,6 +151,7 @@ public class HorarioDisponivel {
         return bloqueado;
     }
 
+
     /**
      * Consulta estabelecimento vinculado.
      *
@@ -135,4 +160,127 @@ public class HorarioDisponivel {
     public Estabelecimento getEstabelecimento() {
         return estabelecimento;
     }
+
+
+    /**
+     * Consulta a quantidade de vagas ocupadas no horário.
+     *
+     * Agendamentos pendentes, confirmados e concluídos
+     * ocupam vagas. Agendamentos cancelados não ocupam.
+     *
+     * @return quantidade de vagas ocupadas
+     */
+    public int consultarOcupacao() {
+
+        int ocupacao = 0;
+
+        for (Agendamento agendamento : agendamentos) {
+
+            if (agendamento.getStatus()
+                    != StatusAgendamento.CANCELADO) {
+
+                ocupacao++;
+            }
+        }
+
+        return ocupacao;
+    }
+    /**
+     * Consulta a quantidade de vagas disponíveis.
+     *
+     * Horários bloqueados não oferecem vagas,
+     * independentemente da capacidade configurada.
+     *
+     * @return quantidade de vagas disponíveis
+     */
+    public int consultarVagas() {
+
+        if (bloqueado) {
+            return 0;
+        }
+
+        return capacidade - consultarOcupacao();
+    }
+
+
+    /**
+     * Registra uma solicitação de agendamento
+     * nesta oferta de horário.
+     *
+     * @param cliente cliente solicitante
+     * @param servico serviço escolhido
+     * @return novo agendamento com status PENDENTE
+     * @throws IllegalArgumentException se os dados forem
+     *         inválidos ou os estabelecimentos incompatíveis
+     * @throws IllegalStateException se a solicitação
+     *         violar uma regra de negócio
+     */
+    public Agendamento solicitar(
+            Cliente cliente,
+            Servico servico) {
+
+        if (cliente == null || servico == null) {
+
+            throw new IllegalArgumentException(
+                    "Cliente e serviço são obrigatórios."
+            );
+        }
+
+        if (!cliente.isAtivo()) {
+
+            throw new IllegalStateException(
+                    "Clientes inativos não podem solicitar agendamentos."
+            );
+        }
+
+        if (servico.getEstabelecimento() != estabelecimento) {
+
+            throw new IllegalArgumentException(
+                    "O serviço e o horário devem pertencer "
+                            + "ao mesmo estabelecimento."
+            );
+        }
+
+        for (Agendamento agendamento : agendamentos) {
+
+            if (agendamento.getCliente() == cliente
+                    && agendamento.getStatus()
+                    != StatusAgendamento.CANCELADO) {
+
+                throw new IllegalStateException(
+                        "Este cliente já possui um agendamento neste horário."
+                );
+            }
+        }
+
+        if (consultarVagas() <= 0) {
+
+            throw new IllegalStateException(
+                    "Não existem vagas disponíveis neste horário."
+            );
+        }
+
+        Agendamento agendamento =
+                new Agendamento(cliente, servico, this);
+
+        agendamentos.add(agendamento);
+
+        return agendamento;
+    }
+
+
+    /**
+     * Retorna os agendamentos vinculados ao horário.
+     *
+     * A cópia protege a coleção interna contra
+     * adições ou remoções externas.
+     *
+     * @return lista dos agendamentos registrados
+     */
+    public List<Agendamento> listarAgendamentos() {
+
+        return List.copyOf(agendamentos);
+    }
+
+
 }
