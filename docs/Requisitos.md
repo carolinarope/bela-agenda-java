@@ -26,6 +26,10 @@ Organizar os atendimentos de estabelecimentos de beleza. O usuário da aplicaç�
 
 - Os dados são mantidos somente em memória.
 - A identificação persistente será implementada com o armazenamento definitivo.
-- O cálculo de ocupação usa a mesma instância de oferta de horário.
-- A redução de capacidade abaixo da ocupação necessita de revisão.
-- Testes automatizados, interface e persistência serão desenvolvidos incrementalmente.
+- As ofertas são cadastradas de forma centralizada e identificadas pelo estabelecimento e pela data e hora de início. A consulta e o agendamento utilizam a oferta registrada.
+- A redução de capacidade abaixo da ocupação permanece pendente de correção ([Issue #4](https://github.com/carolinarope/bela-agenda-java/issues/4)).
+- O núcleo atual possui 15 cenários de testes unitários automatizados com JUnit.
+- O projeto de UX/UI foi concluído, mas as interfaces gráficas ainda não foram implementadas.
+- O protótipo de interfaces não prevê duração fixa do serviço; o domínio Java ainda exige duração positiva (RF02). A adequação será feita em alteração técnica posterior.
+- A aplicação ainda não calcula automaticamente conflitos entre ofertas com horários iniciais distintos.
+- A persistência com MySQL será desenvolvida posteriormente.

@@ -2,7 +2,7 @@
 
 Sistema de gerenciamento de agendamentos, serviços e disponibilidade para profissionais e estabelecimentos do setor de beleza e bem-estar.
 
-**Status:** Em desenvolvimento
+**Status:** Em desenvolvimento — núcleo de agendamentos implementado e projeto de UX/UI concluído; preparação para Java Swing.
 
 ## Sobre o projeto
 
@@ -41,6 +41,7 @@ A proposta do Bela Agenda é centralizar essas operações em uma aplicação qu
 | JUnit 5 (5.11.4) | Implementação de testes unitários automatizados |
 | Maven Surefire (3.3.1) | Execução dos testes unitários com Maven |
 | GitHub | Gerenciamento de issues, branches e pull requests |
+| Figma | Planejamento de interfaces, wireframes e prototipação |
 
 ## Arquitetura
 
@@ -51,7 +52,6 @@ src/
 ├── main/java/br/com/belaagenda/
 │   ├── model/
 │   ├── service/
-│   ├── util/
 │   └── BelaAgenda.java
 │
 └── test/java/br/com/belaagenda/
@@ -71,11 +71,13 @@ O projeto conta com 14 wireframes, prototipação interativa
 e uma identidade visual definida para orientar a futura
 implementação em Java Swing.
 
-- [Documentação de UX/UI](docs/ux-ui/Projeto_UX_UI.pdf)
-- [Wireframes](docs/ux-ui/Wireframes.pdf)
-- [Protótipo no Figma](https://www.figma.com/design/lgpZGskM19VyFGzqvVRrWh/wireframe-belaAgenda)
+- [Documentação de UX/UI e acessibilidade](docs/ux-ui/BelaAgenda_Etapa2_Projeto_UX_UI.pdf)
+- [Arquivo editável e wireframes no Figma](https://www.figma.com/design/lgpZGskM19VyFGzqvVRrWh/wireframe-belaAgenda?node-id=0-1)
+- [Protótipo interativo no Figma](https://www.figma.com/proto/lgpZGskM19VyFGzqvVRrWh/wireframe-belaAgenda?node-id=1-5218&page-id=0%3A1&starting-point-node-id=1%3A5218)
 
-![Referência visual do dashboard](docs/ux-ui/Dashboard.png)
+![Referência visual do dashboard — protótipo, não interface implementada](docs/ux-ui/Bela_Agenda_Identidade-Visual.png)
+
+A identidade visual utiliza o violeta principal `#5925A9`, o violeta alternativo `#4E359D`, superfícies claras e tipografia Geist. A navegação foi conferida manualmente no protótipo; os comportamentos de acessibilidade e a integração com dados serão validados na versão Swing.
 
 ## Testes unitários e qualidade de software
 
@@ -94,14 +96,18 @@ A implementação contempla cenários positivos e negativos, verificando comport
 | Horário bloqueado | Impede o agendamento |
 | Horário lotado | Recusa novo agendamento e mantém zero vagas |
 | Cliente inativo | Impede o agendamento |
+| Agendamento duplicado | Impede duas solicitações ativas para o mesmo cliente e oferta |
+| Clientes homônimos | Permite agendamentos de clientes distintos |
+| Novo pedido após cancelamento | Permite nova solicitação |
+| Identidade da oferta | Contabiliza vagas de representações da mesma oferta |
+| Oferta duplicada | Impede cadastro duplicado de horário |
+| Capacidade da oferta | Respeita a capacidade da oferta registrada |
+| Bloqueio da oferta | Respeita o bloqueio da oferta registrada |
+| Duplicidade com cópia do horário | Impede duplicidade mesmo com outra representação da oferta |
 
-### Resultado da execução de 15/12/2026
+### Última validação registrada
 
-| Testes executados | Falhas | Erros | Ignorados |
-|---:|---:|---:|---:|
-| 7 | 0 | 0 | 0 |
-
-**BUILD SUCCESS**
+Em 20/12/2026, a autora registrou no [PR #9](https://github.com/carolinarope/bela-agenda-java/pull/9) a execução bem-sucedida dos 15 testes unitários existentes.
 
 ### Executando os testes
 
@@ -121,12 +127,14 @@ Os testes atuais validam as regras de negócio com dados mantidos em memória.
 ### Código e implementação
 
 - [Classe AgendamentoServiceTest](src/test/java/br/com/belaagenda/service/AgendamentoServiceTest.java)
-- [Pull Request de implementação (#6)](https://github.com/carolinarope/bela-agenda-java/pull/6)
+- [Configuração e testes iniciais — PR #6](https://github.com/carolinarope/bela-agenda-java/pull/6)
+- [Correção de agendamentos duplicados — PR #7](https://github.com/carolinarope/bela-agenda-java/pull/7)
+- [Identidade consistente das ofertas de horário — PR #8](https://github.com/carolinarope/bela-agenda-java/pull/8)
 
 ## Documentação
 
 - [Requisitos e regras de negócio](docs/Requisitos.md)
-- [Diagrama de classes UML](docs/UML.png)
+- [Diagrama de classes UML inicial](docs/UML.png) — será sincronizado com a evolução do domínio.
 
 ## Execução
 
@@ -139,13 +147,21 @@ java -cp target/classes br.com.belaagenda.BelaAgenda
 
 A versão atual demonstra as regras de agendamento e disponibilidade utilizando dados mantidos em memória.
 
+## Limitações conhecidas
+
+- A versão atual é executada em console e mantém dados em memória.
+- A redução de capacidade abaixo da ocupação ainda está em revisão ([Issue #4](https://github.com/carolinarope/bela-agenda-java/issues/4)).
+- A duração fixa ainda existe no domínio Java; sua remoção está planejada para alinhar a implementação ao protótipo de UX/UI.
+- A identificação persistente e a integração com MySQL ainda serão implementadas.
+
 ## Roadmap
 
 - [x] Modelagem de domínio e regras de negócio
 - [x] Testes unitários iniciais com JUnit 5
-- [ ] UX/UI Design e prototipagem
+- [x] UX/UI Design e prototipagem
+- [ ] Consolidação das regras de negócio
 - [ ] Interface desktop com Java Swing
-- [ ] Persistência com MySQL
+- [ ] Persistência com MySQL e JDBC
 - [ ] Integração contínua (CI)
 - [ ] Evolução para API REST com Spring Boot
 
