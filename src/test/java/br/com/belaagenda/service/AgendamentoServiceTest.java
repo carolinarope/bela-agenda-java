@@ -272,4 +272,153 @@ class AgendamentoServiceTest {
         assertEquals(1, agenda.listarAgendamentos().size());
     }
 
+    @Test
+    void deveImpedirReducaoDeCapacidadeAbaixoDaOcupacao() {
+
+        Cliente cliente2 = new Cliente(
+                "Beatriz",
+                "34999990001",
+                "bia@example.com"
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+        agenda.solicitar(cliente2, servico, horario);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> horario.alterarCapacidade(1)
+        );
+
+        assertEquals(2, horario.getCapacidade());
+        assertEquals(0, agenda.consultarVagas(horario));
+    }
+
+    @Test
+    void devePermitirReducaoAteQuantidadeOcupada() {
+
+        agenda.solicitar(cliente, servico, horario);
+
+        agenda.alterarCapacidade(horario, 1);
+
+        assertEquals(1, horario.getCapacidade());
+        assertEquals(0, agenda.consultarVagas(horario));
+    }
+
+    @Test
+    void devePermitirAumentoDeCapacidade() {
+
+        agenda.solicitar(cliente, servico, horario);
+
+        agenda.alterarCapacidade(horario, 5);
+
+        assertEquals(5, horario.getCapacidade());
+        assertEquals(4, agenda.consultarVagas(horario));
+    }
+
+    @Test
+    void deveImpedirCapacidadeZeroOuNegativa() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> agenda.alterarCapacidade(horario, 0)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> agenda.alterarCapacidade(horario, -1)
+        );
+
+        assertEquals(2, horario.getCapacidade());
+    }
+
+    @Test
+    void devePermitirReducaoAposCancelamento() {
+
+        Cliente cliente2 = new Cliente(
+                "Beatriz",
+                "34999990001",
+                "bia@example.com"
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+
+        Agendamento segundo =
+                agenda.solicitar(cliente2, servico, horario);
+
+        segundo.cancelar();
+
+        agenda.alterarCapacidade(horario, 1);
+
+        assertEquals(1, horario.getCapacidade());
+        assertEquals(1, horario.consultarOcupacao());
+        assertEquals(0, agenda.consultarVagas(horario));
+    }
+
+    @Test
+    void deveRespeitarOcupacaoDeHorarioBloqueado() {
+
+        Cliente cliente2 = new Cliente(
+                "Beatriz",
+                "34999990001",
+                "bia@example.com"
+        );
+
+        agenda.solicitar(cliente, servico, horario);
+        agenda.solicitar(cliente2, servico, horario);
+
+        horario.bloquear();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.alterarCapacidade(horario, 1)
+        );
+
+        assertEquals(2, horario.getCapacidade());
+        assertEquals(2, horario.consultarOcupacao());
+    }
+
+    @Test
+    void deveAlterarCapacidadeDaOfertaRegistrada() {
+
+        HorarioDisponivel copia = new HorarioDisponivel(
+                horario.getInicio(),
+                99,
+                salao
+        );
+
+        agenda.alterarCapacidade(copia, 3);
+
+        assertEquals(3, horario.getCapacidade());
+        assertEquals(99, copia.getCapacidade());
+        assertEquals(3, agenda.consultarVagas(copia));
+    }
+
+    @Test
+    void deveConsiderarConcluidoComoVagaOcupada() {
+
+        Cliente cliente2 = new Cliente(
+                "Beatriz",
+                "34999990001",
+                "bia@example.com"
+        );
+
+        Agendamento primeiro =
+                agenda.solicitar(cliente, servico, horario);
+
+        primeiro.confirmar();
+        primeiro.concluir();
+
+        agenda.solicitar(cliente2, servico, horario);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> agenda.alterarCapacidade(horario, 1)
+        );
+
+        assertEquals(2, horario.consultarOcupacao());
+        assertEquals(2, horario.getCapacidade());
+    }
+
+
+
 }

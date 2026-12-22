@@ -3,7 +3,8 @@ package br.com.belaagenda.model;
 /**
  * Registra uma solicitação de atendimento e controla suas transições de estado.
  */
-public class Agendamento {
+
+ public class Agendamento {
 
     private Long id;
 
@@ -25,7 +26,7 @@ public class Agendamento {
      * @param horario horário escolhido
      * @throws IllegalArgumentException se cliente, serviço ou horário forem nulos
      */
-    public Agendamento(
+     Agendamento(
             Cliente cliente,
             Servico servico,
             HorarioDisponivel horario) {

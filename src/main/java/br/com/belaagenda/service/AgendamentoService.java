@@ -26,9 +26,6 @@ public class AgendamentoService {
     private final Map<ChaveHorario, HorarioDisponivel> horarios =
             new LinkedHashMap<>();
 
-    private final List<Agendamento> agendamentos =
-            new ArrayList<>();
-
     /**
      * Cria o serviço de gerenciamento de agendamentos.
      */
@@ -100,39 +97,21 @@ public class AgendamentoService {
         return registrado;
     }
 
+
     /**
-     * Consulta a quantidade de vagas restantes na oferta registrada.
-     *  PENDENTE, CONFIRMADO e CONCLUIDO ocupam vagas.
-     *  CANCELADO não ocupa capacidade.
+     * Consulta as vagas disponíveis da oferta registrada.
+     *
      * @param horario horário que será consultado
      * @return quantidade de vagas disponíveis
-     * @throws IllegalArgumentException se o horário for nulo
-     * @throws IllegalStateException se a oferta não estiver cadastrada
      */
     public int consultarVagas(HorarioDisponivel horario) {
 
-        horario = localizarHorario(horario);
+        HorarioDisponivel registrado =
+                localizarHorario(horario);
 
-        if (horario.isBloqueado()) {
-            return 0;
-        }
-
-        int vagasOcupadas = 0;
-
-        for (Agendamento agendamento : agendamentos) {
-
-            if (agendamento.getHorario() == horario) {
-
-                if (agendamento.getStatus()
-                        != StatusAgendamento.CANCELADO) {
-
-                    vagasOcupadas++;
-                }
-            }
-        }
-
-        return horario.getCapacidade() - vagasOcupadas;
+        return registrado.consultarVagas();
     }
+
 
     /**
      * Registra uma solicitação de agendamento, respeitando a disponibilidade
@@ -150,69 +129,67 @@ public class AgendamentoService {
      *   cliente na mesma oferta de horário
      */
 
+    /**
+     * Registra uma solicitação na oferta oficial
+     * correspondente ao horário informado.
+     *
+     * @param cliente cliente solicitante
+     * @param servico serviço escolhido
+     * @param horario horário escolhido
+     * @return agendamento criado com status PENDENTE
+     */
     public Agendamento solicitar(
             Cliente cliente,
             Servico servico,
             HorarioDisponivel horario) {
-        if (cliente == null || servico == null || horario == null) {
+
+        if (cliente == null
+                || servico == null
+                || horario == null) {
+
             throw new IllegalArgumentException(
                     "Cliente, serviço e horário são obrigatórios."
             );
         }
-        horario = localizarHorario(horario);
-        if (!cliente.isAtivo()) {
-            throw new IllegalStateException(
-                    "Clientes inativos não podem solicitar agendamentos."
-            );
-        }
 
-        if (servico.getEstabelecimento()
-                != horario.getEstabelecimento()) {
-            throw new IllegalArgumentException(
-                    "O serviço e o horário devem pertencer ao mesmo estabelecimento."
-            );
-        }
+        HorarioDisponivel registrado =
+                localizarHorario(horario);
 
-        for (Agendamento agendamento : agendamentos) {
-
-            if (agendamento.getCliente() == cliente
-                    && agendamento.getHorario() == horario
-                    && agendamento.getStatus()
-                    != StatusAgendamento.CANCELADO) {
-
-                throw new IllegalStateException(
-                        "Este cliente já possui um agendamento neste horário."
-                );
-            }
-        }
-
-        int vagasDisponiveis = consultarVagas(horario);
-
-        if (vagasDisponiveis <= 0) {
-            throw new IllegalStateException(
-                    "Não existem vagas disponíveis neste horário."
-            );
-        }
-
-        Agendamento novoAgendamento =
-                new Agendamento(cliente, servico, horario);
-
-        agendamentos.add(novoAgendamento);
-
-        return novoAgendamento;
+        return registrado.solicitar(cliente, servico);
     }
 
     /**
-     * Retorna a lista de agendamentos registrados.
-
-     * A cópia impede que outras classes alterem
-     * diretamente a lista interna do serviço.
+     * Retorna os agendamentos de todas as ofertas cadastradas.
      *
-     * @return lista de agendamentos
+     * @return lista dos agendamentos registrados
      */
     public List<Agendamento> listarAgendamentos() {
-        return new ArrayList<>(agendamentos);
+
+        List<Agendamento> resultado = new ArrayList<>();
+
+        for (HorarioDisponivel horario : horarios.values()) {
+
+            resultado.addAll(horario.listarAgendamentos());
+        }
+
+        return resultado;
     }
 
+
+    /**
+     * Altera a capacidade da oferta registrada.
+     *
+     * @param horario representação do horário
+     * @param capacidade nova capacidade
+     */
+    public void alterarCapacidade(
+            HorarioDisponivel horario,
+            int capacidade) {
+
+        HorarioDisponivel registrado =
+                localizarHorario(horario);
+
+        registrado.alterarCapacidade(capacidade);
+    }
 
 }
