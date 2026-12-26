@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #261C40
+skinparam titleFontColor #4E359D
+skinparam titleFontSize 21
+skinparam ArrowColor #66518E
+skinparam ArrowFontSize 13
+skinparam Shadowing false
+skinparam roundcorner 12
+skinparam dpi 150
+skinparam ClassAttributeIconSize 0
+skinparam ClassBackgroundColor #FAF9FF
+skinparam ClassHeaderBackgroundColor #EAE5FA
+skinparam ClassBorderColor #7258A9
+skinparam UsecaseBackgroundColor #F5F1FF
+skinparam UsecaseBorderColor #795BB4
+skinparam RectangleBorderColor #9A84C8
+skinparam ActorBorderColor #4E359D
+skinparam ActivityBackgroundColor #F4F1FF
+skinparam ActivityBorderColor #674BA9
+skinparam ActivityDiamondBackgroundColor #E6DEFC
+skinparam ActivityDiamondBorderColor #674BA9
+skinparam ActivityStartColor #4E359D
+skinparam ActivityEndColor #4E359D
+title Atividade • Cancelar agendamento
+start
+:Localizar agendamento na agenda;
+if (Situação PENDENTE ou CONFIRMADO?) then (sim)
+  :Solicitar confirmação ao atendente;
+  if (Cancelamento confirmado?) then (sim)
+    :Alterar situação para CANCELADO;
+    :Manter histórico e recalcular ocupação;
+    if (Oferta bloqueada?) then (sim)
+      :Manter zero vagas disponíveis;
+    else (não)
+      :Exibir capacidade menos ocupação;
+    endif
+  else (não)
+    :Preservar o agendamento;
+  endif
+else (não)
+  :Informar que a situação impede o cancelamento;
+endif
+stop
+@enduml

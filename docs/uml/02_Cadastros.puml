@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #261C40
+skinparam titleFontColor #4E359D
+skinparam titleFontSize 21
+skinparam ArrowColor #66518E
+skinparam ArrowFontSize 13
+skinparam Shadowing false
+skinparam roundcorner 12
+skinparam dpi 150
+skinparam ClassAttributeIconSize 0
+skinparam ClassBackgroundColor #FAF9FF
+skinparam ClassHeaderBackgroundColor #EAE5FA
+skinparam ClassBorderColor #7258A9
+skinparam UsecaseBackgroundColor #F5F1FF
+skinparam UsecaseBorderColor #795BB4
+skinparam RectangleBorderColor #9A84C8
+skinparam ActorBorderColor #4E359D
+skinparam ActivityBackgroundColor #F4F1FF
+skinparam ActivityBorderColor #674BA9
+skinparam ActivityDiamondBackgroundColor #E6DEFC
+skinparam ActivityDiamondBorderColor #674BA9
+skinparam ActivityStartColor #4E359D
+skinparam ActivityEndColor #4E359D
+title Casos de uso • Clientes e serviços
+left to right direction
+actor "Atendente" as A
+actor "Responsável" as B
+rectangle "Bela Agenda" {
+ usecase "Cadastrar cliente" as U0
+ usecase "Consultar clientes" as U1
+ usecase "Editar cliente" as U2
+ usecase "Inativar ou reativar cliente" as U3
+ usecase "Cadastrar serviço" as U4
+ usecase "Consultar serviços" as U5
+ usecase "Editar serviço" as U6
+}
+A -- U0
+A -- U1
+A -- U2
+A -- U3
+B -- U4
+B -- U5
+B -- U6
+
+@enduml

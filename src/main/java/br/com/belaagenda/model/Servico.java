@@ -13,7 +13,6 @@ public class Servico {
 
     private BigDecimal preco;
 
-    private int duracaoMinutos;
 
     private Estabelecimento estabelecimento;
 
@@ -22,18 +21,15 @@ public class Servico {
      *
      * @param nome nome do serviço
      * @param preco preço do serviço
-     * @param duracaoMinutos duração em minutos
      * @param estabelecimento estabelecimento responsável
-     * @throws IllegalArgumentException se nome, preço, duração ou estabelecimento forem inválidos
+     * @throws IllegalArgumentException se nome, preço ou estabelecimento forem inválidos
      */
     public Servico(
             String nome,
             BigDecimal preco,
-            int duracaoMinutos,
             Estabelecimento estabelecimento) {
         this.nome = validarNome(nome);
         this.preco = validarPreco(preco);
-        this.duracaoMinutos = validarDuracao(duracaoMinutos);
 
         if (estabelecimento == null) {
             throw new IllegalArgumentException(
@@ -48,20 +44,16 @@ public class Servico {
      * Atualiza os dados do serviço.
      * @param nome novo nome
      * @param preco novo preço
-     * @param duracaoMinutos nova duração em minutos
-     * @throws IllegalArgumentException se nome, preço ou duração forem inválidos
+     * @throws IllegalArgumentException se nome ou preço forem inválidos
      */
     public void atualizarDados(
             String nome,
-            BigDecimal preco,
-            int duracaoMinutos) {
+            BigDecimal preco) {
         String novoNome = validarNome(nome);
         BigDecimal novoPreco = validarPreco(preco);
-        int novaDuracao = validarDuracao(duracaoMinutos);
 
         this.nome = novoNome;
         this.preco = novoPreco;
-        this.duracaoMinutos = novaDuracao;
     }
 
     /**
@@ -91,19 +83,6 @@ public class Servico {
     }
 
     /**
-     * Verifica se a duração é maior que zero.
-     */
-    private int validarDuracao(int duracaoMinutos) {
-        if (duracaoMinutos <= 0) {
-            throw new IllegalArgumentException(
-                "A duração deve ser maior que zero."
-            );
-        }
-
-        return duracaoMinutos;
-    }
-
-    /**
      * Retorna o identificador reservado à persistência.
      *
      * @return identificador reservado à persistência; nulo no protótipo
@@ -128,15 +107,6 @@ public class Servico {
      */
     public BigDecimal getPreco() {
         return preco;
-    }
-
-    /**
-     * Consulta duração do serviço em minutos.
-     *
-     * @return duração do serviço em minutos
-     */
-    public int getDuracaoMinutos() {
-        return duracaoMinutos;
     }
 
     /**

@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #261C40
+skinparam titleFontColor #4E359D
+skinparam titleFontSize 21
+skinparam ArrowColor #66518E
+skinparam ArrowFontSize 13
+skinparam Shadowing false
+skinparam roundcorner 12
+skinparam dpi 150
+skinparam ClassAttributeIconSize 0
+skinparam ClassBackgroundColor #FAF9FF
+skinparam ClassHeaderBackgroundColor #EAE5FA
+skinparam ClassBorderColor #7258A9
+skinparam UsecaseBackgroundColor #F5F1FF
+skinparam UsecaseBorderColor #795BB4
+skinparam RectangleBorderColor #9A84C8
+skinparam ActorBorderColor #4E359D
+skinparam ActivityBackgroundColor #F4F1FF
+skinparam ActivityBorderColor #674BA9
+skinparam ActivityDiamondBackgroundColor #E6DEFC
+skinparam ActivityDiamondBorderColor #674BA9
+skinparam ActivityStartColor #4E359D
+skinparam ActivityEndColor #4E359D
+title Casos de uso • Agenda e atendimentos
+left to right direction
+actor "Atendente" as A
+rectangle "Bela Agenda" {
+ usecase "Consultar agenda e vagas" as U0
+ usecase "Solicitar agendamento" as U1
+ usecase "Confirmar agendamento" as U2
+ usecase "Concluir atendimento" as U3
+ usecase "Cancelar agendamento" as U4
+}
+A -- U0
+A -- U1
+A -- U2
+A -- U3
+A -- U4
+
+@enduml

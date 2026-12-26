@@ -1,0 +1,136 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #261C40
+skinparam titleFontColor #4E359D
+skinparam titleFontSize 21
+skinparam ArrowColor #66518E
+skinparam ArrowFontSize 13
+skinparam Shadowing false
+skinparam roundcorner 12
+skinparam dpi 150
+skinparam ClassAttributeIconSize 0
+skinparam ClassBackgroundColor #FAF9FF
+skinparam ClassHeaderBackgroundColor #EAE5FA
+skinparam ClassBorderColor #7258A9
+skinparam UsecaseBackgroundColor #F5F1FF
+skinparam UsecaseBorderColor #795BB4
+skinparam RectangleBorderColor #9A84C8
+skinparam ActorBorderColor #4E359D
+skinparam ActivityBackgroundColor #F4F1FF
+skinparam ActivityBorderColor #674BA9
+skinparam ActivityDiamondBackgroundColor #E6DEFC
+skinparam ActivityDiamondBorderColor #674BA9
+skinparam ActivityStartColor #4E359D
+skinparam ActivityEndColor #4E359D
+title Diagrama de classes
+hide empty members
+skinparam nodesep 44
+skinparam ranksep 48
+skinparam classFontStyle bold
+class BelaAgenda {
+ + {static} main(args : String[]) : void
+}
+class AgendamentoService {
+ - horarios : HorarioRepository
+ + AgendamentoService(horarios : HorarioRepository)
+ + registrarHorario(horario : HorarioDisponivel) : void
+ + consultarVagas(horario : HorarioDisponivel) : int
+ + solicitar(cliente : Cliente, servico : Servico, horario : HorarioDisponivel) : Agendamento
+ + listarAgendamentos() : List<Agendamento>
+ + alterarCapacidade(horario : HorarioDisponivel, capacidade : int) : void
+ - localizarHorario(horario : HorarioDisponivel) : HorarioDisponivel
+}
+interface HorarioRepository {
+ + registrarSeAusente(oferta : HorarioDisponivel) : HorarioDisponivel
+ + buscar(estabelecimento : Estabelecimento, inicio : LocalDateTime) : Optional<HorarioDisponivel>
+ + listar() : List<HorarioDisponivel>
+}
+class HorarioRepositoryEmMemoria {
+ - ofertas : Map<ChaveHorario, HorarioDisponivel>
+}
+class ChaveHorario <<record>> {
+ - estabelecimento : Estabelecimento
+ - inicio : LocalDateTime
+}
+class HorarioDisponivel {
+ - id : Long
+ - inicio : LocalDateTime
+ - capacidade : int
+ - bloqueado : boolean
+ - estabelecimento : Estabelecimento
+ - agendamentos : List<Agendamento>
+ + HorarioDisponivel(LocalDateTime, int, Estabelecimento)
+ + bloquear() : void
+ + desbloquear() : void
+ + alterarCapacidade(capacidade : int) : void
+ + consultarOcupacao() : int
+ + consultarVagas() : int
+ + solicitar(cliente : Cliente, servico : Servico) : Agendamento
+ + listarAgendamentos() : List<Agendamento>
+}
+class Cliente {
+ - id : Long
+ - nome : String
+ - telefone : String
+ - email : String
+ - ativo : boolean
+ + Cliente(String, String, String)
+ + atualizarDados(nome : String, telefone : String, email : String) : void
+ + inativar() : void
+ + reativar() : void
+ + isAtivo() : boolean
+}
+class Estabelecimento {
+ - id : Long
+ - nome : String
+ - telefone : String
+ + Estabelecimento(String, String)
+ + setNome(nome : String) : void
+ + setTelefone(telefone : String) : void
+}
+class Servico {
+ - id : Long
+ - nome : String
+ - preco : BigDecimal
+ - estabelecimento : Estabelecimento
+ + Servico(String, BigDecimal, Estabelecimento)
+ + atualizarDados(nome : String, preco : BigDecimal) : void
+}
+class Agendamento {
+ - id : Long
+ - cliente : Cliente
+ - servico : Servico
+ - horario : HorarioDisponivel
+ - status : StatusAgendamento
+ ~ Agendamento(Cliente, Servico, HorarioDisponivel)
+ + confirmar() : void
+ + cancelar() : void
+ + concluir() : void
+ + getStatus() : StatusAgendamento
+}
+enum StatusAgendamento {
+ PENDENTE
+ CONFIRMADO
+ CANCELADO
+ CONCLUIDO
+}
+BelaAgenda ..> AgendamentoService : cria
+BelaAgenda ..> HorarioRepositoryEmMemoria : instancia
+AgendamentoService --> "1" HorarioRepository : usa
+HorarioRepository <|.. HorarioRepositoryEmMemoria
+HorarioRepositoryEmMemoria +-- ChaveHorario
+AgendamentoService ..> HorarioDisponivel : delega
+HorarioRepositoryEmMemoria --> "0..*" HorarioDisponivel : registra
+HorarioDisponivel "1" -- "0..*" Agendamento : mantém
+Estabelecimento "1" -- "0..*" HorarioDisponivel
+Estabelecimento "1" -- "0..*" Servico
+Agendamento "0..*" -- "1" Servico
+Agendamento "0..*" -- "1" Cliente
+Agendamento ..> StatusAgendamento
+legend bottom
+  + público     − privado     ~ pacote     •     0..* zero ou mais     •     1 exatamente um
+  Operações principais. Métodos de leitura repetitivos e validadores privados foram omitidos.
+endlegend
+@enduml

@@ -1,5 +1,6 @@
 package br.com.belaagenda.service;
 
+import br.com.belaagenda.repository.HorarioRepositoryEmMemoria;
 import br.com.belaagenda.model.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class AgendamentoServiceTest {
     @BeforeEach
     void prepararTeste() {
 
-        agenda = new AgendamentoService();
+        agenda = new AgendamentoService(new HorarioRepositoryEmMemoria());
 
         salao = new Estabelecimento(
                 "Studio Bela",
@@ -38,7 +39,6 @@ class AgendamentoServiceTest {
         servico = new Servico(
                 "Manicure",
                 new BigDecimal("45.00"),
-                60,
                 salao
         );
 

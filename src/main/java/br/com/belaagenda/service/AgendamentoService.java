@@ -4,11 +4,8 @@ import br.com.belaagenda.model.Agendamento;
 import br.com.belaagenda.model.Cliente;
 import br.com.belaagenda.model.HorarioDisponivel;
 import br.com.belaagenda.model.Servico;
-import br.com.belaagenda.model.StatusAgendamento;
-import br.com.belaagenda.model.Estabelecimento;
-import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.LinkedHashMap;
+import br.com.belaagenda.repository.HorarioRepository;
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,19 +15,10 @@ import java.util.List;
  */
 public class AgendamentoService {
 
-    private record ChaveHorario(
-            Estabelecimento estabelecimento,
-            LocalDateTime inicio
-    ) {
-    }
-    private final Map<ChaveHorario, HorarioDisponivel> horarios =
-            new LinkedHashMap<>();
+    private final HorarioRepository horarios;
 
-    /**
-     * Cria o serviço de gerenciamento de agendamentos.
-     */
-    public AgendamentoService() {
-
+    public AgendamentoService(HorarioRepository horarios) {
+        this.horarios = Objects.requireNonNull(horarios, "Informe o repositório de horários.");
     }
 
     /**
@@ -49,16 +37,7 @@ public class AgendamentoService {
             );
         }
 
-        ChaveHorario chave = new ChaveHorario(
-                horario.getEstabelecimento(),
-                horario.getInicio()
-        );
-
-        HorarioDisponivel existente =
-                horarios.putIfAbsent(chave, horario);
-
-        if (existente != null && existente != horario) {
-
+        if (horarios.registrarSeAusente(horario) != horario) {
             throw new IllegalStateException(
                     "Já existe uma oferta para este horário."
             );
@@ -81,19 +60,10 @@ public class AgendamentoService {
             );
         }
 
-        ChaveHorario chave = new ChaveHorario(
-                horario.getEstabelecimento(),
-                horario.getInicio()
-        );
-
-        HorarioDisponivel registrado = horarios.get(chave);
-
-        if (registrado == null) {
-            throw new IllegalStateException(
-                    "O horário precisa estar cadastrado."
-            );
-        }
-
+        HorarioDisponivel registrado = horarios.buscar(
+                horario.getEstabelecimento(), horario.getInicio())
+                .orElseThrow(() -> new IllegalStateException(
+                        "O horário precisa estar cadastrado."));
         return registrado;
     }
 
@@ -123,20 +93,10 @@ public class AgendamentoService {
      * @return agendamento criado com status PENDENTE
      * @throws IllegalArgumentException se algum argumento for nulo
      * ou se serviço e horário pertencerem a estabelecimentos distintos
-     *  @throws IllegalStateException se o horário não estiver cadastrado,
+     * @throws IllegalStateException se o horário não estiver cadastrado,
      *   o cliente estiver inativo, não houver vagas disponíveis
      *   ou já existir um agendamento não cancelado para o mesmo
      *   cliente na mesma oferta de horário
-     */
-
-    /**
-     * Registra uma solicitação na oferta oficial
-     * correspondente ao horário informado.
-     *
-     * @param cliente cliente solicitante
-     * @param servico serviço escolhido
-     * @param horario horário escolhido
-     * @return agendamento criado com status PENDENTE
      */
     public Agendamento solicitar(
             Cliente cliente,
@@ -167,7 +127,7 @@ public class AgendamentoService {
 
         List<Agendamento> resultado = new ArrayList<>();
 
-        for (HorarioDisponivel horario : horarios.values()) {
+        for (HorarioDisponivel horario : horarios.listar()) {
 
             resultado.addAll(horario.listarAgendamentos());
         }
