@@ -1,5 +1,6 @@
 package br.com.belaagenda;
 
+import br.com.belaagenda.repository.HorarioRepositoryEmMemoria;
 import br.com.belaagenda.model.Agendamento;
 import br.com.belaagenda.model.Cliente;
 import br.com.belaagenda.model.Estabelecimento;
@@ -28,7 +29,7 @@ public class BelaAgenda {
      */
     public static void main(String[] args) {
         Estabelecimento salao = new Estabelecimento("Studio Bela", "3433330000");
-        Servico manicure = new Servico("Manicure", new BigDecimal("45.00"), 60, salao);
+        Servico manicure = new Servico("Manicure", new BigDecimal("45.00"), salao);
 
         HorarioDisponivel horario = new HorarioDisponivel(
                 LocalDate.now().plusDays(1).atTime(9, 0), 2, salao
@@ -38,7 +39,7 @@ public class BelaAgenda {
         Cliente ana2 = new Cliente("Ana Maria", "34999990001", "ana2@example.com");
         Cliente bia = new Cliente("Bia", "34999990002", "bia@example.com");
 
-        AgendamentoService agenda = new AgendamentoService();
+        AgendamentoService agenda = new AgendamentoService(new HorarioRepositoryEmMemoria());
         agenda.registrarHorario(horario);
         System.out.println("Vagas iniciais: " + agenda.consultarVagas(horario));
 

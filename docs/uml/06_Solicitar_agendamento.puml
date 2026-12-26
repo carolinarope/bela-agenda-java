@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam defaultFontColor #261C40
+skinparam titleFontColor #4E359D
+skinparam titleFontSize 21
+skinparam ArrowColor #66518E
+skinparam ArrowFontSize 13
+skinparam Shadowing false
+skinparam roundcorner 12
+skinparam dpi 150
+skinparam ClassAttributeIconSize 0
+skinparam ClassBackgroundColor #FAF9FF
+skinparam ClassHeaderBackgroundColor #EAE5FA
+skinparam ClassBorderColor #7258A9
+skinparam UsecaseBackgroundColor #F5F1FF
+skinparam UsecaseBorderColor #795BB4
+skinparam RectangleBorderColor #9A84C8
+skinparam ActorBorderColor #4E359D
+skinparam ActivityBackgroundColor #F4F1FF
+skinparam ActivityBorderColor #674BA9
+skinparam ActivityDiamondBackgroundColor #E6DEFC
+skinparam ActivityDiamondBorderColor #674BA9
+skinparam ActivityStartColor #4E359D
+skinparam ActivityEndColor #4E359D
+title Atividade • Solicitar agendamento
+start
+:Selecionar cliente, serviço e oferta de horário;
+:Verificar os dados e buscar a oferta por estabelecimento e início;
+if (Dados completos e oferta localizada?) then (sim)
+  :Usar a oferta registrada;
+else (não)
+  :Informar dados ausentes ou oferta inexistente;
+  stop
+endif
+if (Cliente inativo ou serviço de outro estabelecimento?) then (sim)
+  :Recusar solicitação e explicar o motivo;
+  stop
+else (não)
+endif
+if (Cliente já ocupa vaga na oferta?) then (sim)
+  :Informar duplicidade;
+  stop
+else (não)
+endif
+if (Oferta desbloqueada e com vaga?) then (sim)
+  :Criar agendamento PENDENTE;
+  :Vincular à oferta e apresentar vagas restantes;
+else (não)
+  :Informar indisponibilidade;
+endif
+stop
+@enduml
