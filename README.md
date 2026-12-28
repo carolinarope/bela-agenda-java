@@ -1,186 +1,90 @@
-# Bela Agenda | Java
+# Bela Agenda
 
-Sistema de gerenciamento de agendamentos, serviços e disponibilidade para profissionais e estabelecimentos do setor de beleza e bem-estar.
+Sistema desktop para gerenciamento de clientes, serviços, horários e atendimentos em estabelecimentos de beleza e bem-estar.
 
-**Status:** Em desenvolvimento — núcleo de agendamentos implementado e projeto de UX/UI concluído; preparação para Java Swing.
+**Java 21 · Maven · JUnit 5 · UML · Figma**
+
+**Em desenvolvimento.** As regras de agendamento funcionam no console, com dados em memória. A interface foi prototipada no Figma e será implementada em Java Swing.
+
+![Protótipo do painel diário do Bela Agenda](docs/ux-ui/Bela_Agenda_Identidade-Visual.png)
+
+*Referência visual da interface planejada para Java Swing.*
 
 ## Sobre o projeto
 
-O Bela Agenda nasceu da necessidade de simplificar a organização de atendimentos em negócios que trabalham com horários agendados.
+O Bela Agenda é desenvolvido como Projeto Integrador do curso Técnico em Desenvolvimento de Sistemas do Senac. A proposta é reunir informações que costumam ficar distribuídas entre agendas manuais, planilhas e mensagens, facilitando a organização dos atendimentos e a consulta de vagas.
 
-A utilização de agendas manuais, planilhas e mensagens dispersas pode dificultar o controle da disponibilidade, provocar conflitos de horários e comprometer o acompanhamento dos atendimentos.
+## Funcionalidades
 
-A proposta do Bela Agenda é centralizar essas operações em uma aplicação que respeite as regras de negócio e facilite a gestão dos serviços prestados.
+- Validação de dados de clientes, serviços e estabelecimentos.
+- Controle de capacidade, ocupação e disponibilidade por horário.
+- Bloqueio e desbloqueio de horários.
+- Prevenção de agendamentos duplicados.
+- Confirmação, conclusão e cancelamento de atendimentos.
+- Liberação de vagas após cancelamentos, com preservação dos registros durante a sessão.
 
-## Diferenciais
+### Exemplo de regra de negócio
 
-- **Controle de capacidade:** gerenciamento da quantidade de atendimentos disponíveis por horário.
-- **Ciclo de vida dos agendamentos:** acompanhamento das solicitações desde a confirmação até a conclusão ou o cancelamento.
-- **Consistência dos dados:** validação das informações e aplicação de regras de negócio.
-- **Preservação do histórico:** manutenção dos registros, inclusive após cancelamentos.
-- **Arquitetura evolutiva:** separação entre domínio e serviços, facilitando a futura integração com interfaces gráficas, banco de dados e API REST.
-- **Qualidade de software:** testes unitários automatizados para verificar as regras de negócio e identificar possíveis regressões durante a evolução do sistema.
+Um estabelecimento oferece três vagas para as 9h. Com duas vagas ocupadas, é possível reduzir a capacidade para duas. Se a equipe tentar reduzi-la para uma, o sistema recusa a alteração e mantém a capacidade anterior.
 
-## Funcionalidades implementadas
-
-- Validação e atualização de dados nas entidades de domínio.
-- Modelagem de serviços, preços e duração (adequação da duração planejada na Issue #11).
-- Registro de ofertas, controle de capacidade, ocupação, disponibilidade e bloqueio de horários.
-- Prevenção de redução de capacidade abaixo da ocupação, preservando o valor anterior em caso de erro.
-- Solicitação e gerenciamento de agendamentos.
-- Liberação de vagas após cancelamentos.
-
-## Stack tecnológica
+## Tecnologias
 
 | Tecnologia | Aplicação |
 |---|---|
-| Java 21 | Desenvolvimento da aplicação |
-| Maven | Gerenciamento e configuração do projeto |
-| POO | Modelagem de domínio e encapsulamento |
-| UML | Documentação da estrutura de classes |
-| Git | Controle de versão |
-| JUnit 5 (5.11.4) | Implementação de testes unitários automatizados |
-| Maven Surefire (3.3.1) | Execução dos testes unitários com Maven |
-| GitHub | Gerenciamento de issues, branches e pull requests |
-| Figma | Planejamento de interfaces, wireframes e prototipação |
+| Java 21 | Desenvolvimento e regras de negócio |
+| Maven | Dependências e construção do projeto |
+| JUnit 5 | Testes automatizados |
+| UML | Modelagem do sistema |
+| Figma | Wireframes e prototipação |
 
-## Arquitetura
+## Organização do código
 
-A aplicação utiliza uma estrutura em camadas, com separação de responsabilidades entre entidades de domínio e serviços de negócio.
+As classes de domínio representam os elementos do estabelecimento e suas regras de negócio.
 
-```text
-src/
-├── main/java/br/com/belaagenda/
-│   ├── model/
-│   ├── service/
-│   └── BelaAgenda.java
-│
-└── test/java/br/com/belaagenda/
-    └── service/
-        └── AgendamentoServiceTest.java
-```
+O `AgendamentoService` coordena as solicitações, localiza os horários cadastrados e encaminha as operações para a oferta correspondente. A classe `HorarioDisponivel` controla a ocupação, a capacidade e a disponibilidade de cada horário.
 
-A entidade `HorarioDisponivel` mantém os agendamentos vinculados à oferta e calcula sua ocupação e disponibilidade. `AgendamentoService` centraliza o registro e a localização das ofertas por estabelecimento e início, delegando as operações à oferta registrada. `BelaAgenda.java` demonstra o fluxo no console; os cadastros compartilhados e a camada de apresentação Swing ainda serão implementados.
+## Testes automatizados
 
-Entre os recursos utilizados estão Java Collections, Enum, BigDecimal, LocalDateTime, tratamento de exceções e validação de dados.
+Os **23 testes com JUnit 5** abrangem cenários como agendamentos de clientes homônimos, tentativas de reserva duplicada, cancelamentos, bloqueios e preservação da capacidade após alterações inválidas.
 
-## UX/UI Design
+[Consultar testes automatizados](src/test/java/br/com/belaagenda/service/AgendamentoServiceTest.java)
 
-O planejamento das interfaces foi desenvolvido no Figma,
-considerando as regras de negócio, os fluxos de navegação
-e os princípios de usabilidade e acessibilidade.
+## UX/UI e documentação
 
-O projeto conta com 14 wireframes, prototipação interativa
-e uma identidade visual definida para orientar a futura
-implementação em Java Swing.
+O planejamento das interfaces inclui 14 wireframes, protótipo interativo, identidade visual e considerações de usabilidade e acessibilidade.
 
+- [Requisitos e regras de negócio](docs/Requisitos.md)
+- [Diagrama de classes inicial](docs/UML.png) — representa a primeira versão do projeto.
 - [Documentação de UX/UI e acessibilidade](docs/ux-ui/BelaAgenda_Etapa2_Projeto_UX_UI.pdf)
 - [Arquivo editável e wireframes no Figma](https://www.figma.com/design/lgpZGskM19VyFGzqvVRrWh/wireframe-belaAgenda?node-id=0-1)
 - [Protótipo interativo no Figma](https://www.figma.com/proto/lgpZGskM19VyFGzqvVRrWh/wireframe-belaAgenda?node-id=1-5218&page-id=0%3A1&starting-point-node-id=1%3A5218)
 
-![Referência visual do dashboard — protótipo, não interface implementada](docs/ux-ui/Bela_Agenda_Identidade-Visual.png)
+## Como executar
 
-A identidade visual utiliza o violeta principal `#5925A9`, o violeta alternativo `#4E359D`, superfícies claras e tipografia Geist. A navegação foi conferida manualmente no protótipo; os comportamentos de acessibilidade e a integração com dados serão validados na versão Swing.
+Com o JDK 21 e o Maven instalados, abra o terminal na pasta que contém o `pom.xml`.
 
-## Testes unitários e qualidade de software
-
-Para aumentar a confiabilidade das regras de negócio, o Bela Agenda utiliza testes unitários automatizados com JUnit 5 e Maven.
-
-A classe `AgendamentoServiceTest` contém **23 testes automatizados**, incluindo oito cenários adicionados na [Issue #4](https://github.com/carolinarope/bela-agenda-java/issues/4). A implementação contempla cenários positivos e negativos, verificando comportamentos esperados e o tratamento de exceções na lógica de agendamento.
-
-### Cenários implementados
-
-| Cenário | Comportamento validado |
-|---|---|
-| Disponibilidade inicial | Retorna as duas vagas disponíveis |
-| Novo agendamento | Ocupa uma vaga |
-| Status inicial | Cria agendamento com status PENDENTE |
-| Cancelamento | Libera a vaga |
-| Horário bloqueado | Impede o agendamento |
-| Horário lotado | Recusa novo agendamento e mantém zero vagas |
-| Cliente inativo | Impede o agendamento |
-| Agendamento duplicado | Impede duas solicitações ativas para o mesmo cliente e oferta |
-| Clientes homônimos | Permite agendamentos de clientes distintos |
-| Novo pedido após cancelamento | Permite nova solicitação |
-| Identidade da oferta | Contabiliza vagas de representações da mesma oferta |
-| Oferta duplicada | Impede cadastro duplicado de horário |
-| Capacidade da oferta | Respeita a capacidade da oferta registrada |
-| Bloqueio da oferta | Respeita o bloqueio da oferta registrada |
-| Duplicidade com cópia do horário | Impede duplicidade mesmo com outra representação da oferta |
-| Redução abaixo da ocupação | Recusa a alteração e preserva a capacidade e as vagas anteriores |
-| Redução até a ocupação | Permite a nova capacidade igual ao número de vagas ocupadas |
-| Aumento de capacidade | Amplia as vagas disponíveis sem perder a ocupação |
-| Capacidade zero ou negativa | Recusa valores inválidos e mantém a capacidade anterior |
-| Redução após cancelamento | Permite redução quando a ocupação restante é compatível |
-| Ocupação em horário bloqueado | Preserva a ocupação ao validar uma redução, mesmo com zero vagas disponíveis |
-| Alteração por representação equivalente | Altera a capacidade da oferta registrada, não a da cópia |
-| Agendamento concluído | Continua ocupando uma vaga para fins de capacidade da oferta |
-
-### Última validação registrada
-
-Em 22/12/2026, o [PR #10](https://github.com/carolinarope/bela-agenda-java/pull/10) foi integrado à branch `main`, com oito novos testes e relato de execução dos testes e regressões com Maven e JUnit pela autora. A suíte versionada passou de 15 para 23 testes. O resultado de uma nova execução pode ser conferido com o comando abaixo; a integração contínua ainda está planejada.
-
-### Executando os testes
-
-```bash
-mvn clean test
-```
-
-### Recursos utilizados
-
-- `@Test`
-- `@BeforeEach`
-- `assertEquals()`
-- `assertThrows()`
-
-Os testes atuais validam as regras de negócio com dados mantidos em memória.
-
-### Código e implementação
-
-- [Classe AgendamentoServiceTest](src/test/java/br/com/belaagenda/service/AgendamentoServiceTest.java)
-- [Configuração e testes iniciais — PR #6](https://github.com/carolinarope/bela-agenda-java/pull/6)
-- [Correção de agendamentos duplicados — PR #7](https://github.com/carolinarope/bela-agenda-java/pull/7)
-- [Identidade consistente das ofertas de horário — PR #8](https://github.com/carolinarope/bela-agenda-java/pull/8)
-- [Controle de capacidade — Issue #4](https://github.com/carolinarope/bela-agenda-java/issues/4) e [PR #10](https://github.com/carolinarope/bela-agenda-java/pull/10)
-
-## Documentação
-
-- [Requisitos e regras de negócio](docs/Requisitos.md)
-- [Diagrama de classes UML inicial](docs/UML.png) — será sincronizado com a evolução do domínio.
-
-## Execução
-
-Pré-requisitos: JDK 21 e Maven.
+### Executar a aplicação
 
 ```bash
 mvn clean package
 java -cp target/classes br.com.belaagenda.BelaAgenda
 ```
 
-A versão atual demonstra as regras de agendamento e disponibilidade utilizando dados mantidos em memória.
+### Executar os testes
 
-## Limitações conhecidas
+```bash
+mvn clean test
+```
 
-- A versão atual é executada em console e mantém dados em memória.
-- A duração fixa ainda existe no domínio Java; sua remoção está planejada na [Issue #11](https://github.com/carolinarope/bela-agenda-java/issues/11) para alinhar a implementação ao protótipo de UX/UI.
-- Os cadastros compartilhados, as telas e suas integrações ainda serão implementados.
-- A identidade dos clientes e estabelecimentos depende das instâncias do protótipo em memória; a identificação persistente e a integração com MySQL ainda serão implementadas.
-- A aplicação não calcula automaticamente conflitos entre ofertas com inícios distintos. Os registros cancelados são mantidos em memória, mas ainda não há persistência nem versões históricas dos dados cadastrais.
+## Estado atual e próximos passos
 
-## Roadmap
+O controle de disponibilidade considera a capacidade de cada horário. O sistema ainda não calcula sobreposições entre atendimentos com horários de início diferentes.
 
-- [x] Modelagem de domínio e regras de negócio
-- [x] Testes unitários iniciais com JUnit 5 e correções de duplicidade, identidade das ofertas e capacidade
-- [x] UX/UI Design e prototipagem
-- [ ] Consolidação do domínio — [Issue #11](https://github.com/carolinarope/bela-agenda-java/issues/11)
-- [ ] Estrutura Swing e navegação — [#12](https://github.com/carolinarope/bela-agenda-java/issues/12) e [#13](https://github.com/carolinarope/bela-agenda-java/issues/13)
-- [ ] Cadastros e disponibilidade — [#14](https://github.com/carolinarope/bela-agenda-java/issues/14), [#15](https://github.com/carolinarope/bela-agenda-java/issues/15), [#16](https://github.com/carolinarope/bela-agenda-java/issues/16) e [#17](https://github.com/carolinarope/bela-agenda-java/issues/17)
-- [ ] Agendamentos, agenda e estados — [#18](https://github.com/carolinarope/bela-agenda-java/issues/18), [#19](https://github.com/carolinarope/bela-agenda-java/issues/19) e [#20](https://github.com/carolinarope/bela-agenda-java/issues/20)
-- [ ] Validação de integração, usabilidade e entrega — [#21](https://github.com/carolinarope/bela-agenda-java/issues/21)
-- [ ] Persistência com MySQL e JDBC
-- [ ] Integração contínua (CI)
-- [ ] Evolução para API REST com Spring Boot
+As próximas etapas incluem:
 
-## Autoria
+- Revisão da duração obrigatória dos serviços.
+- Atualização da modelagem UML.
+- Implementação das interfaces em Java Swing.
+- Persistência de dados com MySQL e JDBC.
 
-Carolina Rodrigues — Idealizadora e desenvolvedora do Bela Agenda.
+[Consultar planejamento e issues](https://github.com/carolinarope/bela-agenda-java/issues)
