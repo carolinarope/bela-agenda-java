@@ -1,10 +1,10 @@
 # Bela Agenda — Requisitos e regras de negócio
 
-## 1. Objetivo
+## Objetivo
 
 Auxiliar estabelecimentos de beleza e bem-estar na organização de clientes, serviços, horários e atendimentos, permitindo acompanhar a disponibilidade e a situação dos agendamentos.
 
-## 2. Usuários previstos
+## Usuários previstos
 
 | Usuário | Responsabilidades |
 |---|---|
@@ -13,7 +13,7 @@ Auxiliar estabelecimentos de beleza e bem-estar na organização de clientes, se
 
 A mesma pessoa pode exercer os dois papéis. O controle de acesso por perfil está fora do escopo atual.
 
-## 3. Requisitos funcionais
+## Requisitos funcionais
 
 Os requisitos descrevem o comportamento esperado do sistema. A seção 7 identifica os limites da versão atual.
 
@@ -76,7 +76,7 @@ O sistema deve permitir o acompanhamento da situação dos agendamentos, respeit
 - Preservar os registros cancelados.
 - Impedir alterações incompatíveis com a situação atual.
 
-## 4. Regras de negócio
+## Regras de negócio
 
 ### Capacidade e disponibilidade
 
@@ -107,7 +107,7 @@ Um atendimento concluído permanece contabilizado na oferta original. O cancelam
 
 Clientes com nomes iguais devem ser tratados individualmente. O nome não deve ser utilizado como identificador único.
 
-## 5. Requisitos não funcionais e restrições técnicas
+## Requisitos não funcionais e restrições técnicas
 
 | ID | Requisito |
 |---|---|
@@ -118,7 +118,7 @@ Clientes com nomes iguais devem ser tratados individualmente. O nome não deve s
 | RNF05 | A implementação deverá manter as regras de negócio separadas da apresentação |
 | RNF06 | A versão final deverá preservar os dados entre execuções utilizando MySQL e JDBC |
 
-## 6. Rastreabilidade
+##  Rastreabilidade
 
 | Requisito | Classes relacionadas | Verificação |
 |---|---|---|
@@ -130,7 +130,7 @@ Clientes com nomes iguais devem ser tratados individualmente. O nome não deve s
 
 As verificações do domínio estão em [AgendamentoServiceTest](../src/test/java/br/com/belaagenda/service/AgendamentoServiceTest.java). As interações com as telas deverão ser validadas durante a implementação da interface.
 
-## 7. Escopo e limitações atuais
+## Escopo e limitações atuais
 
 - Os dados são mantidos em memória durante a execução.
 - A identificação de clientes e estabelecimentos depende das instâncias dos objetos.
