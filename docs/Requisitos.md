@@ -2,64 +2,139 @@
 
 ## Objetivo
 
-Organizar os atendimentos de estabelecimentos de beleza. O usuário da aplicação
-é a pessoa responsável pela gestão dos clientes, serviços e agendamentos.
+Auxiliar estabelecimentos de beleza e bem-estar na organização de clientes, serviços, horários e atendimentos, permitindo acompanhar a disponibilidade e a situação dos agendamentos.
+
+## Usuários previstos
+
+| Usuário | Responsabilidades |
+|---|---|
+| Atendente | Consultar a agenda, gerenciar clientes e acompanhar agendamentos |
+| Responsável pelo estabelecimento | Gerenciar serviços, dados do estabelecimento e disponibilidade |
+
+A mesma pessoa pode exercer os dois papéis. O controle de acesso por perfil está fora do escopo atual.
 
 ## Requisitos funcionais
 
-| ID | Requisito | Critério de aceite |
+Os requisitos descrevem o comportamento esperado do sistema. A seção 7 identifica os limites da versão atual.
+
+### RF01 — Gerenciar clientes
+
+O sistema deve permitir o cadastro, a consulta, a atualização, a inativação e a reativação de clientes.
+
+**Critérios de aceite**
+
+- Exigir nome, telefone com DDD e e-mail válidos.
+- Permitir clientes com nomes iguais.
+- Preservar os dados anteriores quando uma atualização for inválida.
+- Impedir novas solicitações de clientes inativos.
+
+### RF02 — Gerenciar estabelecimento e serviços
+
+O sistema deve permitir o registro e a atualização das informações do estabelecimento e dos serviços oferecidos.
+
+**Critérios de aceite**
+
+- Exigir nome e telefone válidos para o estabelecimento.
+- Vincular cada serviço a um estabelecimento.
+- Exigir nome válido e preço não negativo para cada serviço.
+- Exigir duração positiva para o serviço na versão atual.
+
+### RF03 — Gerenciar horários e disponibilidade
+
+O estabelecimento deve poder definir os horários disponíveis e a capacidade de atendimento de cada oferta.
+
+**Critérios de aceite**
+
+- Exigir data, horário de início e capacidade positiva.
+- Impedir ofertas duplicadas para o mesmo estabelecimento, data e hora de início.
+- Permitir o bloqueio e o desbloqueio de horários sem remover os agendamentos existentes.
+- Impedir a redução da capacidade abaixo da ocupação.
+- Preservar a capacidade anterior quando a alteração for inválida.
+
+### RF04 — Solicitar agendamento
+
+O sistema deve permitir a solicitação de um atendimento mediante a seleção de cliente, serviço e horário.
+
+**Critérios de aceite**
+
+- Exigir cliente ativo.
+- Verificar se o horário está cadastrado e utilizar a oferta registrada.
+- Verificar se o serviço pertence ao estabelecimento da oferta.
+- Impedir solicitações em horários bloqueados ou sem vagas.
+- Recusar a solicitação se o cliente já tiver um agendamento não cancelado na mesma oferta.
+- Criar o agendamento com situação pendente.
+
+### RF05 — Gerenciar atendimentos e histórico
+
+O sistema deve permitir o acompanhamento da situação dos agendamentos, respeitando as transições permitidas.
+
+**Critérios de aceite**
+
+- Confirmar agendamentos pendentes.
+- Concluir agendamentos confirmados.
+- Cancelar agendamentos pendentes ou confirmados.
+- Preservar os registros cancelados.
+- Impedir alterações incompatíveis com a situação atual.
+
+## Regras de negócio
+
+### Capacidade e disponibilidade
+
+Uma oferta de horário corresponde a uma data e hora de início disponibilizadas por determinado estabelecimento.
+
+| Conceito | Definição |
+|---|---|
+| Capacidade | Quantidade máxima de atendimentos permitidos |
+| Ocupação | Quantidade de agendamentos não cancelados |
+| Disponibilidade | Quantidade de vagas que podem receber novas solicitações |
+
+Em uma oferta desbloqueada, **vagas disponíveis = capacidade − ocupação**.
+
+Em uma oferta bloqueada, a disponibilidade é zero, independentemente da ocupação.
+
+### Situação dos agendamentos
+
+| Situação | Ocupa vaga | Próximas situações permitidas |
 |---|---|---|
-| RF01 | Manter dados de clientes | Validar nome, telefone com DDD e e-mail; permitir homônimos; preservar dados anteriores se a edição falhar. |
-| RF02 | Manter estabelecimento e serviços | Vincular cada serviço a um estabelecimento; exigir nome, preço não negativo e duração positiva. |
-| RF03 | Ofertar horários | Exigir início e capacidade positiva; impedir ofertas duplicadas para o mesmo estabelecimento e início e impedir redução abaixo da ocupação, preservando a capacidade anterior; horários bloqueados oferecem zero vagas. |
-| RF04 | Solicitar agendamento | Criar pedido pendente somente para cliente ativo, estabelecimento compatível, oferta registrada e vaga disponível; impedir duplicidade para o mesmo cliente e oferta quando houver agendamento não cancelado. |
-| RF05 | Gerenciar estados e histórico | Confirmar pedidos pendentes, concluir confirmados, cancelar pendentes ou confirmados e liberar a vaga sem excluir o registro. Pendentes, confirmados e concluídos ocupam vagas; cancelados não ocupam. |
+| Pendente | Sim | Confirmado ou cancelado |
+| Confirmado | Sim | Concluído ou cancelado |
+| Concluído | Sim | Nenhuma |
+| Cancelado | Não | Nenhuma |
 
-## Requisitos não funcionais e evolução
+Um atendimento concluído permanece contabilizado na oferta original. O cancelamento reduz a ocupação e permite uma nova solicitação quando a oferta está desbloqueada e há vaga.
 
-- Separação entre domínio, regras de negócio e apresentação.
-- Aplicação desktop Java, com persistência MySQL planejada.
-- Interface com navegação clara, acessibilidade e feedback de operações.
-- Utilização de dados fictícios nas demonstrações.
+### Identificação de clientes
 
-## Limitações conhecidas do protótipo
+Clientes com nomes iguais devem ser tratados individualmente. O nome não deve ser utilizado como identificador único.
 
-- Os dados são mantidos somente em memória.
-- A identificação persistente será implementada com o armazenamento definitivo.
-- As ofertas são cadastradas de forma centralizada e identificadas pelo estabelecimento e pela data e hora de início. A consulta e o agendamento utilizam a oferta registrada.
-- A correção que impede reduzir a capacidade abaixo da ocupação foi integrada à `main` no [PR #10](https://github.com/carolinarope/bela-agenda-java/pull/10), encerrando a [Issue #4](https://github.com/carolinarope/bela-agenda-java/issues/4). Foram adicionados oito cenários, totalizando 23 testes versionados em `AgendamentoServiceTest`.
-- O projeto de UX/UI foi concluído, mas as interfaces gráficas ainda não foram implementadas.
-- O protótipo de interfaces não prevê duração fixa do serviço; o domínio Java ainda exige duração positiva (RF02). A adequação está prevista na [Issue #11](https://github.com/carolinarope/bela-agenda-java/issues/11). Até sua implementação, o RF02 descreve a regra vigente no código.
-- A aplicação ainda não calcula automaticamente conflitos entre ofertas com horários iniciais distintos.
-- A persistência com MySQL será desenvolvida posteriormente.
+## Requisitos não funcionais e restrições técnicas
 
-## Rastreabilidade — domínio, testes e interfaces planejadas
+| ID | Requisito |
+|---|---|
+| RNF01 | A aplicação deverá funcionar em ambiente desktop Java |
+| RNF02 | A interface deverá apresentar mensagens compreensíveis para operações concluídas e dados inválidos |
+| RNF03 | A interface deverá permitir navegação por teclado e identificação visual do foco |
+| RNF04 | Os estados dos agendamentos deverão ser identificáveis sem depender exclusivamente de cores |
+| RNF05 | A implementação deverá manter as regras de negócio separadas da apresentação |
+| RNF06 | A versão final deverá preservar os dados entre execuções utilizando MySQL e JDBC |
 
-| Requisito | Código atual | Evidência de testes existente | Implementação de interface |
-|---|---|---|---|
-| RF01 | `Cliente` | Cliente inativo e homônimos em `AgendamentoServiceTest`; testes cadastrais específicos pendentes | Clientes e formulário — #14 |
-| RF02 | `Servico`, `Estabelecimento` | Utilização dos objetos na preparação dos testes; testes específicos de cadastro pendentes | Serviços e estabelecimento — #15 e #16; revisão da duração — #11 |
-| RF03 | `HorarioDisponivel`, `AgendamentoService` | Disponibilidade, bloqueio, duplicidade de oferta, redução e aumento de capacidade | Disponibilidade e formulário de horário — #17 |
-| RF04 | `AgendamentoService`, `HorarioDisponivel`, `Agendamento` | Pedido pendente, cliente inativo, lotação, duplicidade e identidade da oferta | Novo agendamento — #18 |
-| RF05 | `Agendamento`, `StatusAgendamento`, `HorarioDisponivel` | Cancelamento, liberação de vagas, novo pedido após cancelamento e ocupação de concluídos; testes de transições inválidas planejados | Agenda diária e semanal, detalhes e ações — #19 e #20 |
+##  Rastreabilidade
 
-A base de navegação está planejada nas issues #12 e #13. A validação integrada e os testes manuais das interfaces são planejados na issue #21. A matriz descreve evidências existentes e trabalho futuro, não certifica cobertura completa dos requisitos.
-
-## Decisões e limitações para a implementação Swing
-
-- As telas deverão compartilhar as mesmas instâncias de clientes, serviços, estabelecimento e ofertas em memória, preservando a identidade dos objetos usada nas regras atuais.
-- A listagem de ofertas e o gerenciamento compartilhado de clientes e serviços serão implementados junto às respectivas funcionalidades.
-- A alteração de capacidade e o bloqueio/desbloqueio já existem no domínio. A edição de início de uma oferta exige uma decisão de negócio sobre reagendamento e identidade; não faz parte das regras já implementadas.
-- A manutenção do histórico atualmente se refere à retenção dos registros em memória, não a uma versão imutável de preços ou dados cadastrais.
-
-## Cenários de diagnóstico para validação futura das telas
-
-| Situação | Verificação | Comportamento esperado do domínio |
+| Requisito | Classes relacionadas | Verificação |
 |---|---|---|
-| Cliente não consegue agendar | Consultar se o cliente está ativo | Recusar cadastro inativo |
-| Oferta sem vagas | Consultar capacidade, ocupação e bloqueio | Recusar solicitação quando não há vaga |
-| Redução de capacidade recusada | Comparar nova capacidade com ocupação | Manter capacidade anterior se a nova for inferior à ocupação |
-| Pedido duplicado | Consultar registros não cancelados do mesmo cliente e oferta | Recusar nova solicitação duplicada |
-| Confirmação ou conclusão indisponível | Consultar status atual | Permitir confirmação apenas de pendentes e conclusão apenas de confirmados |
+| RF01 | `Cliente` | Clientes inativos e homônimos. Testes cadastrais específicos pendentes |
+| RF02 | `Servico`, `Estabelecimento` | Testes específicos de validação cadastral pendentes |
+| RF03 | `HorarioDisponivel`, `AgendamentoService` | Capacidade, ocupação, bloqueio e duplicidade de ofertas |
+| RF04 | `AgendamentoService`, `HorarioDisponivel`, `Agendamento` | Solicitação, disponibilidade e duplicidade |
+| RF05 | `Agendamento`, `StatusAgendamento`, `HorarioDisponivel` | Cancelamento, liberação de vagas e ocupação de atendimentos concluídos. Testes de transições inválidas pendentes |
 
-Na etapa de interface, esses cenários deverão ser reproduzidos com dados fictícios e feedback compreensível para o usuário.
+As verificações do domínio estão em [AgendamentoServiceTest](../src/test/java/br/com/belaagenda/service/AgendamentoServiceTest.java). As interações com as telas deverão ser validadas durante a implementação da interface.
+
+## Escopo e limitações atuais
+
+- Os dados são mantidos em memória durante a execução.
+- A identificação de clientes e estabelecimentos depende das instâncias dos objetos.
+- O histórico não preserva versões anteriores de preços ou informações cadastrais.
+- A aplicação não verifica automaticamente conflitos entre ofertas com horários iniciais diferentes.
+- A duração obrigatória dos serviços está em revisão para alinhamento com o protótipo de interfaces.
+- As telas, os cadastros compartilhados e a persistência de dados estão planejados para as próximas versões.
